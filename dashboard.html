@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZIYED — Dashboard infrastructure</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#07112b;--panel:#0e1d45;--panel2:#142653;--text:#eef3ff;--muted:#a9b8d5;
+ --orange:#ff8a1f;--blue:#4db5ff;--green:#35d07f;--yellow:#ffd23f;--red:#ff647c;
+ --line:#263c69;--shadow:0 18px 50px #0005;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:16px/1.55 Figtree,Arial,sans-serif;overflow-x:hidden}
+body.light{--bg:#edf3ff;--panel:#fff;--panel2:#e8efff;--text:#14213d;--muted:#62718e;--line:#d5def0;--shadow:0 18px 50px #25365a18}
+button,a{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+#net{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.shell{max-width:1280px;margin:auto;padding:28px clamp(18px,5vw,68px) 50px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:32px}
+.brand{font:800 19px Unbounded,sans-serif;letter-spacing:-1px}
+.brand span{color:var(--orange)}
+.brand small{display:block;color:var(--muted);font:600 10px Figtree;letter-spacing:2px;margin-top:5px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--text);padding:10px 16px;font-weight:700;transition:.2s}
+.btn:hover{transform:translateY(-2px);border-color:var(--blue);box-shadow:0 8px 22px #4db5ff22}
+.btn.primary{background:var(--orange);border-color:var(--orange);color:#07112b}
+.hero{position:relative;padding:clamp(24px,4vw,48px);border:1px solid var(--line);border-radius:26px;background:linear-gradient(125deg,#102653ee,#0e1d45ed 60%,#17315cee);box-shadow:var(--shadow);overflow:hidden}
+body.light .hero{background:linear-gradient(125deg,#fff,#edf3ff)}
+.hero:after{content:"";position:absolute;width:270px;height:270px;border:1px solid #4db5ff55;border-radius:50%;right:-75px;top:-120px;box-shadow:0 0 0 25px #4db5ff0b,0 0 0 55px #4db5ff08}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--green);font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 5px #35d07f20;animation:pulse 1.8s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px #35d07f08}}
+h1,h2,h3{font-family:Unbounded,sans-serif;line-height:1.2}
+h1{font-size:clamp(28px,5vw,52px);margin:18px 0 12px;max-width:800px}
+h1 em{font-style:normal;color:var(--orange)}
+.hero p{max-width:650px;color:var(--muted);margin:0}
+.hero-bottom{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-top:30px}
+.hero-tag{font-size:12px;color:var(--muted)}
+.hero-tag strong{display:block;color:var(--text);font-size:15px;margin-top:4px}
+.section{margin-top:34px;scroll-margin-top:20px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;flex-wrap:wrap;margin-bottom:16px}
+.section-head h2{font-size:19px;margin:0}
+.section-head p{font-size:12px;color:var(--muted);margin:6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat,.panel,.server{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:0 10px 30px #0001;transition:.25s}
+.stat:hover,.panel:hover,.server:hover{transform:translateY(-3px);border-color:#4db5ff99}
+.stat-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:13px;font-size:19px;margin-bottom:17px;background:#ff8a1f20}
+.stat:nth-child(2) .stat-icon{background:#35d07f20}.stat:nth-child(3) .stat-icon{background:#4db5ff20}.stat:nth-child(4) .stat-icon{background:#ffd23f20}
+.stat-label{font-size:12px;color:var(--muted);font-weight:600}
+.stat-value{font:800 32px Unbounded,sans-serif;margin:9px 0}
+.stat-note{font-size:11px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1.15fr .85fr;gap:15px}
+.server-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.server{padding:0;overflow:hidden}
+.server-main{padding:19px}
+.server-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.server h3{font-size:15px;margin:0}
+.server-ip{font-size:12px;color:var(--muted);margin-top:6px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:30px;background:#35d07f18;color:var(--green);font-size:10px;font-weight:800;letter-spacing:.5px}
+.pill.down{background:#ff647c18;color:var(--red)}
+.pill i{width:6px;height:6px;background:currentColor;border-radius:50%}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:19px}
+.metric-label{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);margin-bottom:7px}
+.metric-label b{color:var(--text)}
+.track{height:8px;border-radius:20px;background:var(--panel2);overflow:hidden}
+.fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,var(--blue),#9c7cff);transition:width .8s}
+.fill.disk{background:linear-gradient(90deg,var(--green),var(--yellow))}
+.server-foot{border-top:1px solid var(--line);padding:12px 19px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted)}
+.details{display:none;padding:0 19px 16px;color:var(--muted);font-size:12px}
+.server.open .details{display:block;animation:reveal .25s ease}
+@keyframes reveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.link-button{border:0;background:none;color:var(--blue);font-size:11px;font-weight:800;padding:0}
+.panel{min-height:100%}
+.chart-row{display:grid;grid-template-columns:85px 1fr 45px;align-items:center;gap:10px;margin:17px 0;font-size:11px}
+.chart-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.chart-value{text-align:right;font-weight:800}
+.chart-row .track{height:10px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:20px}
+.legend span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--blue);margin-right:6px}
+.legend span:nth-child(2):before{background:var(--green)}
+.activity{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:12px}
+.activity:last-child{border:0}
+.activity-dot{width:9px;height:9px;border-radius:50%;background:var(--green);margin-top:5px;flex:none}
+.activity small{display:block;color:var(--muted);margin-top:3px}
+.capture-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.capture{border:1px solid var(--line);border-radius:15px;background:var(--panel);padding:10px}
+.capture img{display:block;width:100%;height:145px;object-fit:cover;border-radius:10px;background:var(--panel2);cursor:zoom-in}
+.capture b{display:block;font-size:12px;margin:10px 3px 3px}
+.capture small{color:var(--muted);font-size:11px;margin:0 3px 5px;display:block}
+.empty{padding:20px;text-align:center;color:var(--muted);font-size:12px}
+.search{width:min(260px,100%);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:10px 14px;color:var(--text);outline:none}
+.search:focus{border-color:var(--blue)}
+.footer{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:38px;padding-top:20px;border-top:1px solid var(--line)}
+#toast{position:fixed;right:20px;bottom:20px;background:var(--panel);border:1px solid var(--line);padding:13px 18px;border-radius:12px;box-shadow:var(--shadow);opacity:0;transform:translateY(12px);transition:.25s;pointer-events:none;z-index:5;font-size:13px}
+#toast.show{opacity:1;transform:none}
+#lightbox{position:fixed;inset:0;background:#020817eF;display:none;align-items:center;justify-content:center;padding:25px;z-index:10}
+#lightbox img{max-width:95vw;max-height:90vh;border-radius:12px}
+@media(max-width:950px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.capture-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.shell{padding:18px 14px 35px}.topbar{align-items:flex-start}.server-grid{grid-template-columns:1fr}.capture-grid{grid-template-columns:1fr 1fr}.hero{padding:25px 20px}.stat{padding:15px}.stat-value{font-size:25px}}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.capture-grid{grid-template-columns:1fr}.actions .btn{padding:8px 11px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<canvas id="net" aria-hidden="true"></canvas>
+<div class="shell">
+<header class="topbar">
+ <a class="brand" href="index.html">ZIYED<span>.</span> DEV<small>PORTFOLIO • INFRASTRUCTURE</small></a>
+ <div class="actions">
+  <a class="btn" href="index.html">← Mon portfolio</a>
+  <button class="btn" id="theme" type="button">☼ Thème</button>
+  <button class="btn primary" id="refresh" type="button">↻ Actualiser</button>
+ </div>
+</header>
+
+<section class="hero">
+ <div class="eyebrow"><span class="pulse"></span> Centre de supervision</div>
+ <h1>Mon infrastructure,<br><em>sous contrôle.</em></h1>
+ <p>Un aperçu vivant de mes serveurs web, de leurs services et de leurs ressources. Supervision alimentée par Ansible et Jinja2.</p>
+ <div class="hero-bottom">
+  <div class="hero-tag">PROJET <strong>Ansible & Jinja2</strong></div>
+  <div class="hero-tag">ÉTAT GLOBAL <strong id="globalState">Connexion aux serveurs…</strong></div>
+  <div class="hero-tag">DERNIÈRE COLLECTE <strong id="updated">En attente</strong></div>
+ </div>
+</section>
+
+<section class="section" id="overview">
+ <div class="section-head"><div><h2>Vue d'ensemble ✦</h2><p>Les chiffres clés de ton infrastructure.</p></div><span class="pill" id="connection"><i></i> CHARGEMENT</span></div>
+ <div class="grid">
+  <article class="stat"><div class="stat-icon">▣</div><div class="stat-label">Serveurs supervisés</div><div class="stat-value" id="total">—</div><div class="stat-note">Machines dans l'inventaire</div></article>
+  <article class="stat"><div class="stat-icon">⚡</div><div class="stat-label">Serveurs Nginx actifs</div><div class="stat-value" id="active">—</div><div class="stat-note">Services web opérationnels</div></article>
+  <article class="stat"><div class="stat-icon">🌐</div><div class="stat-label">Réponses HTTP 200</div><div class="stat-value" id="http">—</div><div class="stat-note">Sites accessibles</div></article>
+  <article class="stat"><div class="stat-icon">♥</div><div class="stat-label">Disponibilité</div><div class="stat-value" id="uptime">—</div><div class="stat-note">Part des serveurs Nginx actifs</div></article>
+ </div>
+</section>
+
+<section class="section" id="servers">
+ <div class="section-head"><div><h2>Mes serveurs 🖥</h2><p>Clique sur « détails » pour afficher les informations techniques.</p></div><input class="search" id="search" placeholder="⌕ Rechercher un serveur…"></div>
+ <div class="server-grid" id="serverList"><div class="panel empty">Récupération des données…</div></div>
+</section>
+
+<section class="section" id="resources">
+ <div class="section-head"><div><h2>Ressources & performances 📊</h2><p>Visualisation des dernières valeurs remontées par Ansible.</p></div></div>
+ <div class="two">
+  <article class="panel"><h3>Occupation du disque</h3><p style="font-size:11px;color:var(--muted)">Pourcentage utilisé par serveur</p><div id="diskChart"></div><div class="legend"><span>Utilisation disque</span></div></article>
+  <article class="panel"><h3>Mémoire RAM détectée</h3><p style="font-size:11px;color:var(--muted)">Mémoire totale, en MB</p><div id="ramChart"></div><div class="legend"><span>RAM totale</span></div></article>
+ </div>
+ <p style="font-size:11px;color:var(--muted);margin:12px 3px">Info : la RAM affichée est la capacité totale détectée. Pour afficher la RAM réellement utilisée et le CPU, il faudra ajouter ces mesures dans le playbook de collecte.</p>
+</section>
+
+<section class="section" id="activity">
+ <div class="section-head"><div><h2>Journal de supervision 📝</h2><p>Les dernières actualisations de cette page.</p></div></div>
+ <article class="panel" id="history"><div class="activity"><span class="activity-dot"></span><div>En attente de la première collecte…</div></div></article>
+</section>
+
+<section class="section" id="captures">
+ <div class="section-head"><div><h2>Carnet de TP 📸</h2><p>Remplace les images par tes propres captures d'écran.</p></div></div>
+ <div class="capture-grid">
+  <article class="capture"><img src="captures/01-inventaire.png" alt="Inventaire Ansible" onerror="this.alt='Ajoute captures/01-inventaire.png'"><b>01 · Inventaire</b><small>Les deux serveurs déclarés.</small></article>
+  <article class="capture"><img src="captures/02-connexion-ansible.png" alt="Connexion Ansible" onerror="this.alt='Ajoute captures/02-connexion-ansible.png'"><b>02 · Connexion SSH</b><small>Test de communication Ansible.</small></article>
+  <article class="capture"><img src="captures/03-installation-nginx.png" alt="Installation Nginx" onerror="this.alt='Ajoute captures/03-installation-nginx.png'"><b>03 · Installation Nginx</b><small>Déploiement du serveur web.</small></article>
+  <article class="capture"><img src="captures/04-deploiement.png" alt="Déploiement" onerror="this.alt='Ajoute captures/04-deploiement.png'"><b>04 · Déploiement</b><small>Publication du portfolio.</small></article>
+  <article class="capture"><img src="captures/05-monitoring.png" alt="Monitoring" onerror="this.alt='Ajoute captures/05-monitoring.png'"><b>05 · Monitoring</b><small>Collecte avec Jinja2.</small></article>
+  <article class="capture"><img src="captures/06-dashboard.png" alt="Dashboard" onerror="this.alt='Ajoute captures/06-dashboard.png'"><b>06 · Dashboard</b><small>Interface de supervision finale.</small></article>
+ </div>
+</section>
+<footer class="footer"><span>ZIYED BEN YEDDER · Technicien supérieur systèmes et réseaux</span><span>Projet pédagogique · Ansible + Jinja2</span></footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="lightbox"><img alt="Capture agrandie"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let servers=[],historyItems=[];
+const toast=message=>{const t=$('toast');t.textContent=message;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2600)};
+$('theme').addEventListener('click',()=>{document.body.classList.toggle('light');localStorage.setItem('ziyed-theme',document.body.classList.contains('light')?'light':'dark')});
+if(localStorage.getItem('ziyed-theme')==='light')document.body.classList.add('light');
+
+function safe(value,fallback='—'){return value===undefined||value===null||value===''?fallback:String(value)}
+function renderServers(){
+ const q=$('search').value.trim().toLowerCase();
+ const found=servers.filter(s=>(safe(s.name,'').toLowerCase().includes(q)||safe(s.ip,'').toLowerCase().includes(q)));
+ $('serverList').innerHTML=found.length?found.map((s,i)=>{
+  const up=s.nginx==='active',disk=Math.max(0,Math.min(100,parseFloat(s.disk)||0));
+  return `<article class="server">
+   <div class="server-main">
+    <div class="server-top"><h3>▣ ${safe(s.name,'Serveur')}</h3><span class="pill ${up?'':'down'}"><i></i>${up?'EN LIGNE':'À VÉRIFIER'}</span></div>
+    <div class="server-ip">${safe(s.ip,'Adresse IP non renseignée')}</div>
+    <div class="metrics">
+     <div><div class="metric-label"><span>Disque</span><b>${disk}%</b></div><div class="track"><div class="fill disk" style="width:${disk}%"></div></div></div>
+     <div><div class="metric-label"><span>RAM totale</span><b>${safe(s.ram)} MB</b></div><div class="track"><div class="fill" style="width:${Math.min(100,(Number(s.ram)||0)/16000*100)}%"></div></div></div>
+    </div>
+   </div>
+   <div class="server-foot"><span>NGINX : ${safe(s.nginx)} · HTTP : ${safe(s.http)}</span><button class="link-button" aria-expanded="false" onclick="toggleDetails(this)">+ DÉTAILS</button></div>
+   <div class="details"><b>Fiche technique</b><br>Nom : ${safe(s.name)}<br>Adresse IP : ${safe(s.ip)}<br>Service Nginx : ${safe(s.nginx)}<br>Code HTTP : ${safe(s.http)}<br>Disque : ${safe(s.disk)}<br>RAM détectée : ${safe(s.ram)} MB</div>
+  </article>`;
+ }).join(''):'<div class="panel empty">Aucun serveur ne correspond à cette recherche.</div>';
+}
+function toggleDetails(button){const card=button.closest('.server'),open=card.classList.toggle('open');button.textContent=open?'− FERMER':'+ DÉTAILS';button.setAttribute('aria-expanded',String(open))}
+function chart(id,key,suffix,maxOverride){
+ const el=$(id);if(!servers.length){el.innerHTML='<div class="empty">Aucune donnée à afficher.</div>';return}
+ const vals=servers.map(s=>({name:safe(s.name,'Serveur'),value:Math.max(0,Number.parseFloat(s[key])||0)}));
+ const max=maxOverride||Math.max(1,...vals.map(v=>v.value));
+ el.innerHTML=vals.map(v=>`<div class="chart-row"><span class="chart-name">${v.name}</span><div class="track"><div class="fill ${key==='disk'?'disk':''}" style="width:${Math.min(100,v.value/max*100)}%"></div></div><b class="chart-value">${v.value}${suffix}</b></div>`).join('');
+}
+function addHistory(message){
+ const time=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ historyItems.unshift({message,time});historyItems=historyItems.slice(0,6);
+ $('history').innerHTML=historyItems.map(h=>`<div class="activity"><span class="activity-dot"></span><div>${h.message}<small>${h.time}</small></div></div>`).join('');
+}
+async function loadMonitoring(){
+ const button=$('refresh');button.disabled=true;button.textContent='↻ Chargement…';
+ try{
+  const response=await fetch('monitoring.json?nocache='+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const data=await response.json();
+  if(!Array.isArray(data.servers))throw new Error('Le tableau servers est absent du JSON');
+  servers=data.servers;
+  const total=servers.length,active=servers.filter(s=>String(s.nginx).toLowerCase()==='active').length;
+  const http=servers.filter(s=>Number(s.http)===200).length;
+  $('total').textContent=total;$('active').textContent=active;$('http').textContent=http;
+  $('uptime').textContent=(total?Math.round(active/total*100):0)+'%';
+  $('updated').textContent=safe(data.updated_at,'Date inconnue');
+  $('globalState').textContent=active===total&&total?'Tout roule ! ✨':active?'Surveillance nécessaire':'Vérifier les services';
+  $('connection').innerHTML='<i></i> DONNÉES À JOUR';$('connection').classList.remove('down');
+  renderServers();chart('diskChart','disk','%',100);chart('ramChart','ram',' MB');
+  addHistory('Collecte réussie : '+active+'/'+total+' services Nginx actifs.');
+ }catch(error){
+  $('connection').textContent='ERREUR DE LECTURE';$('connection').classList.add('down');
+  $('globalState').textContent='Données indisponibles';
+  toast('Impossible de lire monitoring.json');
+  console.error(error);
+ }finally{button.disabled=false;button.textContent='↻ Actualiser'}
+}
+$('refresh').addEventListener('click',loadMonitoring);
+$('search').addEventListener('input',renderServers);
+document.querySelectorAll('.capture img').forEach(img=>img.addEventListener('click',()=>{if(!img.complete||img.naturalWidth===0){toast('Ajoute cette capture dans le dossier captures/');return}$('lightbox').style.display='flex';$('lightbox').querySelector('img').src=img.src}));
+$('lightbox').addEventListener('click',()=>{$('lightbox').style.display='none'});
+loadMonitoring();setInterval(loadMonitoring,30000);
+
+// Réseau décoratif animé, dans les couleurs du portfolio.
+const canvas=$('net'),ctx=canvas.getContext('2d');let points=[];
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight;points=Array.from({length:innerWidth<650?20:42},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,dx:(Math.random()-.5)*.24,dy:(Math.random()-.5)*.24}))}
+function animate(){ctx.clearRect(0,0,canvas.width,canvas.height);points.forEach((p,i)=>{p.x=(p.x+p.dx+canvas.width)%canvas.width;p.y=(p.y+p.dy+canvas.height)%canvas.height;points.slice(i+1).forEach(q=>{const d=Math.hypot(p.x-q.x,p.y-q.y);if(d<145){ctx.strokeStyle='rgba(77,181,255,'+(1-d/145)*.16+')';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke()}});ctx.fillStyle='rgba(255,138,31,.45)';ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill()});if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(animate)}
+resize();animate();addEventListener('resize',resize);
+</script>
+</body>
+</html>
