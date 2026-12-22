@@ -1,103 +1,174 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Portfolio futuriste de développeur web et automatisation.">
-  <title>Portfolio | Développeur futuriste</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ziyed Ben Yedder, systèmes et réseaux</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font:17px/1.55 Figtree,sans-serif;background:#07112b;color:#eef3ff}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#deck{position:relative;display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+section{--c:#ff8a1f;flex:0 0 100%;height:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;padding:32px max(48px,8vw)}
+.in{margin:auto;width:100%;max-width:980px}
+h1,h2{font-family:Unbounded,sans-serif;font-weight:800;line-height:1.08;margin-bottom:22px}
+h1{font-size:clamp(2.4rem,8vw,6rem)}
+h2{font-size:clamp(1.8rem,5vw,3.2rem);color:var(--c)}
+h3{font:500 1.05rem Unbounded,sans-serif;margin-bottom:8px}
+p{max-width:62ch;margin-bottom:18px}
+.in>*{opacity:0;transform:translateY(34px) scale(.97);filter:blur(8px);transition:.7s cubic-bezier(.2,.8,.2,1)}
+.on .in>*{opacity:1;transform:none;filter:none}
+.on .in>:nth-child(2){transition-delay:.1s}.on .in>:nth-child(3){transition-delay:.2s}.on .in>:nth-child(4){transition-delay:.3s}
+button,.btn{font:600 1rem Figtree,sans-serif;color:inherit;background:#0e1d45;border:2px solid var(--c,#ff8a1f);border-radius:40px;padding:9px 20px;cursor:pointer;text-decoration:none;display:inline-block;transition:transform .2s,box-shadow .2s}
+button:hover,.btn:hover{transform:translateY(-3px);box-shadow:0 8px 24px -6px var(--c,#ff8a1f)}
+[aria-pressed=true]{background:var(--c);color:#07112b}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+#chips span{padding:12px 18px;border-radius:12px;background:#0e1d45;border-bottom:4px solid var(--c);animation:pop .5s backwards}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.flip{all:unset;cursor:pointer;perspective:900px;display:block}
+.flip:focus-visible{outline:3px solid #fff}
+.flip>span{display:grid;transform-style:preserve-3d;transition:transform .7s}
+.flip span span{grid-area:1/1;backface-visibility:hidden;background:#0e1d45;border:2px solid var(--c);border-radius:18px;padding:22px;min-height:190px}
+.flip b{display:block;font:500 1.15rem Unbounded,sans-serif;margin-bottom:14px}
+.flip span span+span{transform:rotateY(180deg)}
+.flip[aria-pressed=true]{background:none}
+.flip[aria-pressed=true]>span{transform:rotateY(180deg)}
+#info{background:#0e1d45;border-left:6px solid var(--c);border-radius:14px;padding:22px;min-height:180px}
+.pop{animation:pop .5s}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.9)}}
+#deck::-webkit-scrollbar,section::-webkit-scrollbar{display:none}
+section{scrollbar-width:none}
+.arrow{position:fixed;top:50%;translate:0 -50%;border:0;background:none;font-size:2.4rem;padding:4px 12px;opacity:.6}
+.arrow:hover{opacity:1;box-shadow:none}
+#prev{left:0}#next{right:0}
+.arrow:disabled{display:none}
+#chips em{display:block;font-style:normal;color:var(--c);letter-spacing:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
-  <div class="background-grid" aria-hidden="true"></div>
-  <header class="site-header">
-    <a class="brand" href="#accueil" aria-label="Retour à l'accueil">
-      <span class="brand-icon">&lt;/&gt;</span>
-      <span>Mon <b>Portfolio</b></span>
-    </a>
-    <nav>
-      <a class="nav-link active" href="#accueil">⌂ <span>Accueil</span></a>
-      <a class="nav-link" href="#apropos">◉ <span>À propos</span></a>
-      <a class="nav-link" href="#projets">▣ <span>Projets</span></a>
-      <a class="nav-link" href="#contact">✉ <span>Contact</span></a>
-    </nav>
-    <a class="availability" href="#contact"><span class="pulse"></span> Disponible pour projets</a>
-  </header>
+<canvas id="net" aria-hidden="true"></canvas>
+<main id="deck">
+<section><div class="in">
+<h1>Ziyed<br>Ben Yedder</h1>
+<h3>Technicien supérieur systèmes et réseaux</h3>
+<p>Je câble, je configure, je dépanne. Je cherche un stage en administration systèmes, DevOps ou réseaux pour aller plus loin en automatisation et en cloud.</p>
+<div class="row"><button data-go="2">Voir mes projets</button><button data-go="4">Me contacter</button></div>
+</div></section>
 
-  <main>
-    <section class="hero section" id="accueil">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-line"></span> PORTFOLIO • 2026</p>
-        <h1>Je crée le web<br>du <span class="gradient-text">futur.</span></h1>
-        <p class="hero-description" id="intro">Développeur passionné par le web, l'automatisation et les technologies innovantes.</p>
-        <div class="hero-actions">
-          <a class="button button-primary" href="#projets">Explorer mes projets <span>↗</span></a>
-          <a class="button button-ghost" href="#contact">Me contacter</a>
-        </div>
-        <div class="hero-stats">
-          <div><strong id="project-count">00</strong><span>Projets réalisés</span></div>
-          <div><strong id="skill-count">00</strong><span>Technologies</span></div>
-          <div><strong>∞</strong><span>Curiosité</span></div>
-        </div>
-      </div>
-      <div class="hero-visual" aria-label="Illustration futuriste décorative">
-        <div class="orbit orbit-one"></div>
-        <div class="orbit orbit-two"></div>
-        <div class="orbit orbit-three"></div>
-        <div class="core">
-          <div class="core-symbol">&lt; <span>/</span> &gt;</div>
-          <div class="core-caption">DIGITAL CREATOR</div>
-        </div>
-        <span class="floating-tag tag-top">HTML // CSS</span>
-        <span class="floating-tag tag-bottom">AUTOMATION + DevOps</span>
-        <span class="visual-dot dot-one"></span><span class="visual-dot dot-two"></span>
-      </div>
-    </section>
+<section style="--c:#35d07f"><div class="in">
+<h2>Mes compétences</h2>
+<div class="row" id="filters"></div>
+<div class="row" id="chips"></div>
+</div></section>
 
-    <section class="about-panel section" id="apropos">
-      <div class="about-text">
-        <p class="section-kicker">01 / À PROPOS</p>
-        <h2>Construire. <span class="gradient-text">Innover.</span><br>Automatiser.</h2>
-        <p id="about-description">J'aime transformer des idées en expériences web modernes, accessibles et efficaces. Je m'intéresse aussi à l'automatisation et à l'administration des systèmes.</p>
-        <div class="skill-tags" id="skill-tags"></div>
-      </div>
-      <div class="skills-side">
-        <p class="section-kicker">STACK TECHNIQUE</p>
-        <h3>Mes compétences</h3>
-        <div id="skills-list" class="skills-list"></div>
-      </div>
-    </section>
+<section style="--c:#4db5ff"><div class="in">
+<h2>Mes travaux pratiques</h2>
+<p>Touche une carte pour la retourner.</p>
+<div class="grid">
+<button class="flip" aria-pressed="false"><span><span><b>Ansible et Jinja2</b>Déployer des services sur deux serveurs.</span><span>node1 : Apache2, MariaDB, Cron.<br>node2 : Nginx, Redis, Cron.</span></span></button>
+<button class="flip" aria-pressed="false"><span><span><b>SSH et SCP</b>Projet SupportTech.</span><span>Accès distant et transfert de fichiers, fiche d’identité du serveur et compte rendu.</span></span></button>
+</div>
+</div></section>
 
-    <section class="projects-section section" id="projets">
-      <div class="section-heading">
-        <div>
-          <p class="section-kicker">02 / RÉALISATIONS</p>
-          <h2>Projets <span class="gradient-text">sélectionnés</span></h2>
-        </div>
-        <span class="heading-note">Une sélection de mon travail <span>↘</span></span>
-      </div>
-      <div class="project-grid" id="project-grid">
-        <p class="loading">Chargement des projets depuis data.json…</p>
-      </div>
-    </section>
+<section style="--c:#ffd23f"><div class="in">
+<h2>Mon parcours</h2>
+<div class="row" id="years"></div>
+<div id="info" aria-live="polite"></div>
+</div></section>
 
-    <section class="contact-panel section" id="contact">
-      <div>
-        <p class="section-kicker">03 / CONTACT</p>
-        <h2>Un projet en tête ?<br><span class="gradient-text">Parlons-en.</span></h2>
-        <p id="contact-text">Je suis toujours ouvert aux nouvelles idées et collaborations.</p>
-      </div>
-      <a class="button button-primary" id="email-link" href="mailto:contact@example.com">Envoyer un message <span>↗</span></a>
-    </section>
-  </main>
+<section><div class="in">
+<h2>Travaillons ensemble</h2>
+<p>Basé à Saint-Quentin-en-Yvelines (78). Je parle français, anglais et espagnol. En dehors des serveurs : football, voyages et musique.</p>
+<div class="row"><a class="btn" href="mailto:ziyed.ben@outlook.fr">M’écrire</a><button id="copy">Copier mon e-mail</button><a class="btn" href="https://github.com/zedzed781">GitHub</a></div>
+</div></section>
+</main>
+<button class="arrow" id="prev" aria-label="Slide précédente">‹</button><button class="arrow" id="next" aria-label="Slide suivante">›</button>
 
-  <footer>
-    <a class="brand footer-brand" href="#accueil"><span class="brand-icon">&lt;/&gt;</span> Mon <b>Portfolio</b></a>
-    <span>© <span id="year"></span> • Conçu avec amour et quelques lignes de code.</span>
-    <a class="back-top" href="#accueil">Retour en haut ↑</a>
-  </footer>
+<script>
+const $=id=>document.getElementById(id),deck=$('deck'),slides=[...deck.children];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const skills={
+'Réseaux':['Formation CCNA','Cisco','VLAN','NAT','ACL','RIP','OSPF','Wi-Fi','Wireshark'],
+'Sécurité':['Pare-feu','Règles de filtrage','Proxy'],
+'Linux et web':['Linux','Apache','NGINX','PHP','MySQL'],
+'Virtualisation':['VMware vSphere (ESXi)','VMware Workstation'],
+'Cloud':['AWS','Microsoft Azure'],
+'Stockage':['NAS','Sauvegarde','Restauration']};
+// Tes notes sur 5 : modifie les chiffres ici
+const notes={'Formation CCNA':4,'Cisco':4,'VLAN':4,'NAT':3,'ACL':3,'RIP':3,'OSPF':3,'Wi-Fi':4,'Wireshark':3,'Pare-feu':3,'Règles de filtrage':3,'Proxy':3,'Linux':4,'Apache':3,'NGINX':3,'PHP':2,'MySQL':3,'VMware vSphere (ESXi)':3,'VMware Workstation':4,'AWS':2,'Microsoft Azure':2,'NAS':3,'Sauvegarde':3,'Restauration':3};
+const path=[
+['2017','Agent de caisse','Notre-Dame de Paris, 10/2017 à 12/2017. Baccalauréat STMG obtenu en 2016 au lycée Jules Hardouin-Mansart.'],
+['2020','Technicien réseau itinérant, banque','Laurea (Econocom), 2020 à 2023. Installation de switchs et de bornes Wi-Fi Cisco, câblage, raccordement des cœurs de réseau.'],
+['2023','Titre RNCP Technicien supérieur systèmes et réseaux','WebForce3 Guyancourt, 02/2023 à 09/2023.'],
+['2025','Technicien réseaux itinérant','Stelliant, 01/2025 à 06/2025. Assistance aux utilisateurs, dépannage sur site, installation d’équipements.'],
+['2026','Gestionnaire de projet','Ngel Fenêtre, 01/2026 à 07/2026. Mise en place d’un réseau d’agences immobilières et suivi des demandes.']];
 
-  <script src="script.js"></script>
+function tabs(box,labels,show){
+  labels.forEach((l,i)=>{
+    const b=document.createElement('button');b.textContent=l;
+    b.onclick=()=>{[...box.children].forEach(x=>x.setAttribute('aria-pressed',x===b));show(i)};
+    box.append(b);
+  });
+}
+const names=Object.keys(skills);
+tabs($('filters'),names,i=>$('chips').replaceChildren(...skills[names[i]].map((s,n)=>{
+  const e=document.createElement('span');e.textContent=s;const r=document.createElement('em'),v=notes[s];r.textContent='★'.repeat(v)+'☆'.repeat(5-v);r.setAttribute('role','img');r.setAttribute('aria-label',v+' sur 5');e.append(r);e.style.animationDelay=n*60+'ms';return e})));
+tabs($('years'),path.map(p=>p[0]),i=>{
+  const box=$('info');box.innerHTML='<h3>'+path[i][1]+'</h3><p>'+path[i][2]+'</p>';
+  box.classList.remove('pop');void box.offsetWidth;box.classList.add('pop');
+});
+$('filters').firstChild.click();$('years').lastChild.click();
+document.querySelectorAll('.flip').forEach(c=>c.onclick=()=>c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!=='true'));
+$('copy').onclick=async e=>{
+  try{await navigator.clipboard.writeText('ziyed.ben@outlook.fr');e.target.textContent='E-mail copié'}
+  catch{e.target.textContent='ziyed.ben@outlook.fr'}
+};
+
+let cur=0;
+const go=i=>deck.scrollTo({left:Math.max(0,Math.min(i,slides.length-1))*deck.clientWidth,behavior:calm?'auto':'smooth'});
+function update(){
+  cur=Math.round(deck.scrollLeft/deck.clientWidth);
+  slides.forEach((s,i)=>{s.classList.toggle('on',i===cur);s.inert=i!==cur;});
+  $('prev').disabled=cur===0;$('next').disabled=cur===slides.length-1;
+}
+deck.onscroll=update;
+let wait=0;
+addEventListener('wheel',e=>{
+  if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+  const el=slides[cur];
+  if(e.deltaY>0?el.scrollTop+el.clientHeight<el.scrollHeight-2:el.scrollTop>0)return;
+  if(Date.now()>wait){wait=Date.now()+700;go(cur+Math.sign(e.deltaY))}
+},{passive:true});
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+update();
+
+// Réseau animé : des paquets circulent entre les nœuds
+const cv=$('net'),x=cv.getContext('2d');let W,H,nodes;
+function size(){
+  W=cv.width=innerWidth;H=cv.height=innerHeight;
+  nodes=Array.from({length:W<700?18:36},()=>({x:Math.random()*W,y:Math.random()*H,dx:Math.random()*.3-.15,dy:Math.random()*.3-.15}));
+}
+function draw(t){
+  x.clearRect(0,0,W,H);
+  nodes.forEach((a,i)=>{
+    if(!calm){a.x=(a.x+a.dx+W)%W;a.y=(a.y+a.dy+H)%H}
+    nodes.slice(i+1).forEach((b,j)=>{
+      if(Math.hypot(a.x-b.x,a.y-b.y)>190)return;
+      x.strokeStyle='#4db5ff2e';x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();
+      if(j%4===0){const k=(t/2000+i*.13)%1;x.fillStyle='#ff8a1f';x.fillRect(a.x+(b.x-a.x)*k-2,a.y+(b.y-a.y)*k-2,4,4)}
+    });
+    x.fillStyle='#4db5ff66';x.beginPath();x.arc(a.x,a.y,3,0,7);x.fill();
+  });
+  if(!calm)requestAnimationFrame(draw);
+}
+addEventListener('resize',()=>{size();go(cur);if(calm)draw(0)});
+size();draw(0);
+</script>
 </body>
 </html>
