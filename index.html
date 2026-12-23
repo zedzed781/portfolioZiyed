@@ -271,18 +271,54 @@ if(CODE){
 {
   const form = document.getElementById('contact');
   const retour = document.getElementById('retour');
+
   form.addEventListener('keydown', e => e.stopPropagation());
+
   form.addEventListener('submit', async e => {
     e.preventDefault();
     retour.textContent = 'Envoi en cours...';
+
+    const formData = new FormData(form);
+
     try {
-      const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: new FormData(form) });
+      const r = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: formData
+      });
+
       const d = await r.json();
-      if (!d.success) throw new Error();
+      if (!r.ok || !d.success) throw new Error('Erreur e-mail');
+
+      let smsOK = false;
+
+      try {
+        const sms = await fetch(
+          'https://portfolio-sms-api-r0up.onrender.com/send-sms',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: formData.get('name'),
+              subject: formData.get('subject')
+            })
+          }
+        );
+
+        const smsData = await sms.json();
+        smsOK = sms.ok && smsData.success === true;
+      } catch (error) {
+        console.error('Erreur SMS :', error);
+      }
+
       form.reset();
-      retour.textContent = 'Merci, votre message est envoyé.';
-    } catch {
-      retour.textContent = 'Échec de l’envoi. Écrivez-moi par e-mail.';
+
+      retour.textContent = smsOK
+        ? 'Message envoyé ! E-mail et SMS transmis.'
+        : 'E-mail envoyé, mais notification SMS non envoyée.';
+
+    } catch (error) {
+      console.error(error);
+      retour.textContent = 'Échec de l’envoi. Réessayez.';
     }
   });
 }
