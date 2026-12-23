@@ -74,6 +74,17 @@ button:hover,.btn:hover{transform:translateY(-3px);border-color:var(--orange);bo
 }
 @media(max-width:390px){section{padding-left:22px;padding-right:22px}.row>*{max-width:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+/* Terminal */
+#term{background:#030814;border:1px solid var(--line);border-radius:14px;padding:18px;font:15px/1.6 'Ubuntu Mono',monospace}
+#out{height:min(42vh,300px);overflow-y:auto;white-space:pre-wrap}
+#term label{display:flex;gap:8px;color:var(--green)}
+#cmd{flex:1;min-width:0;background:none;border:0;color:var(--text);font:inherit;font-size:16px}
+/* Chronologie */
+#timeline{list-style:none;border-left:3px solid var(--c);margin-left:8px}
+#timeline li{position:relative;padding:0 0 22px 24px}
+#timeline li::before{content:"";position:absolute;left:-9px;top:5px;width:15px;height:15px;border-radius:50%;background:var(--c)}
+#timeline b{color:var(--c)}
+#timeline p{margin:0}
 </style>
 </head>
 <body>
@@ -85,7 +96,8 @@ button:hover,.btn:hover{transform:translateY(-3px);border-color:var(--orange);bo
 <p>Je câble, je configure, je dépanne. Je cherche un stage en administration systèmes, DevOps ou réseaux pour aller plus loin en automatisation et en cloud.</p>
 <div class="row">
 <button data-go="2">Voir mes projets</button>
-<button data-go="4">Me contacter</button>
+<button data-go="5">Me contacter</button>
+<span id="visits"></span>
 <a href="dashboard.html" class="btn-dashboard"><i class="fas fa-chart-line" aria-hidden="true"></i> Supervision</a>
 </div>
 </div></section>
@@ -107,8 +119,16 @@ button:hover,.btn:hover{transform:translateY(-3px);border-color:var(--orange);bo
 
 <section style="--c:#ffd23f"><div class="in">
 <h2>Mon parcours</h2>
-<div class="row" id="years"></div>
-<div id="info" aria-live="polite"></div>
+<ol id="timeline"></ol>
+</div></section>
+
+<section style="--c:#35d07f"><div class="in">
+<h2>Terminal</h2>
+<p>Tapez <b>help</b> puis Entrée.</p>
+<div id="term">
+<div id="out" aria-live="polite"></div>
+<label>visiteur@portfolio:~$ <input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+</div>
 </div></section>
 
 <section><div class="in">
@@ -132,7 +152,8 @@ const skills={
 'Stockage':['NAS','Sauvegarde','Restauration']};
 const notes={'Formation CCNA':4,'Cisco':4,'VLAN':4,'NAT':3,'ACL':3,'RIP':3,'OSPF':3,'Wi-Fi':4,'Wireshark':3,'Pare-feu':3,'Règles de filtrage':3,'Proxy':3,'Linux':4,'Apache':3,'NGINX':3,'PHP':2,'MySQL':3,'VMware vSphere (ESXi)':3,'VMware Workstation':4,'AWS':2,'Microsoft Azure':2,'NAS':3,'Sauvegarde':3,'Restauration':3};
 const path=[
-['2017','Agent de caisse','Notre-Dame de Paris, 10/2017 à 12/2017. Baccalauréat STMG obtenu en 2016 au lycée Jules Hardouin-Mansart.'],
+['2016','Baccalauréat STMG','Lycée Jules Hardouin-Mansart, Saint-Cyr-l’École.'],
+['2017','Agent de caisse','Notre-Dame de Paris, 10/2017 à 12/2017.'],
 ['2020','Technicien réseau itinérant, banque','Laurea (Econocom), 2020 à 2023. Installation de switchs et de bornes Wi-Fi Cisco, câblage, raccordement des cœurs de réseau.'],
 ['2023','Titre RNCP Technicien supérieur systèmes et réseaux','WebForce3 Guyancourt, 02/2023 à 09/2023.'],
 ['2025','Technicien réseaux itinérant','Stelliant, 01/2025 à 06/2025. Assistance aux utilisateurs, dépannage sur site, installation d’équipements.'],
@@ -152,15 +173,31 @@ tabs($('filters'),names,i=>$('chips').replaceChildren(...skills[names[i]].map((s
  r.textContent='★'.repeat(v)+'☆'.repeat(5-v);r.setAttribute('role','img');r.setAttribute('aria-label',v+' sur 5');
  e.append(r);e.style.animationDelay=n*60+'ms';return e;
 })));
-tabs($('years'),path.map(p=>p[0]),i=>{
- const box=$('info');box.innerHTML='<h3>'+path[i][1]+'</h3><p>'+path[i][2]+'</p>';
- box.classList.remove('pop');void box.offsetWidth;box.classList.add('pop');
+path.forEach(([an,titre,texte])=>{
+ const li=document.createElement('li');
+ li.innerHTML='<b>'+an+'</b><h3>'+titre+'</h3><p>'+texte+'</p>';
+ $('timeline').append(li);
 });
-$('filters').firstChild.click();$('years').lastChild.click();
+$('filters').firstChild.click();
 document.querySelectorAll('.flip').forEach(c=>c.onclick=()=>c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!=='true'));
 $('copy').onclick=async e=>{
  try{await navigator.clipboard.writeText('ziyed.ben@outlook.fr');e.target.textContent='E-mail copié';}
  catch{e.target.textContent='ziyed.ben@outlook.fr';}
+};
+
+const commands={
+ help:()=>'Commandes : whoami, skills, projects, help, clear',
+ whoami:()=>'Ziyed Ben Yedder, technicien supérieur systèmes et réseaux.\nJe cherche un stage DevOps / réseaux.',
+ skills:()=>Object.entries(skills).map(([k,v])=>k+' : '+v.join(', ')).join('\n'),
+ projects:()=>'- Ansible et Jinja2 (deux serveurs)\n- SSH et SCP (SupportTech)'
+};
+$('cmd').onkeydown=e=>{
+ if(e.key!=='Enter')return;
+ const c=e.target.value.trim().toLowerCase(),out=$('out');
+ e.target.value='';
+ if(c==='clear'){out.textContent='';return;}
+ if(c)out.textContent+='$ '+c+'\n'+(Object.hasOwn(commands,c)?commands[c]():c+' : commande introuvable (essayez help)')+'\n';
+ out.scrollTop=out.scrollHeight;
 };
 
 let cur=0;
@@ -173,6 +210,7 @@ function update(){
 deck.onscroll=update;
 let wait=0;
 addEventListener('wheel',e=>{
+ if(e.target.closest('#out'))return;
  if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
  const el=slides[cur];
  if(e.deltaY>0?el.scrollTop+el.clientHeight<el.scrollHeight-2:el.scrollTop>0)return;
@@ -180,7 +218,7 @@ addEventListener('wheel',e=>{
 },{passive:true});
 $('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
-addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});
+addEventListener('keydown',e=>{if(e.target.id==='cmd')return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});
 update();
 
 const cv=$('net'),ctx=cv.getContext('2d');let W,H,nodes,raf;
@@ -203,6 +241,20 @@ function draw(t){
 }
 addEventListener('resize',()=>{cancelAnimationFrame(raf);size();go(cur);if(calm)draw(0);else raf=requestAnimationFrame(draw);});
 size();draw(0);
+</script>
+<script>
+// 2. Compteur de visites : écris ton code GoatCounter entre les guillemets
+const CODE='';
+if(CODE){
+ const sc=document.createElement('script');
+ sc.async=true;sc.src='https://gc.zgo.at/count.js';
+ sc.dataset.goatcounter='https://'+CODE+'.goatcounter.com/count';
+ document.body.append(sc);
+ fetch('https://'+CODE+'.goatcounter.com/counter/TOTAL.json')
+  .then(r=>r.ok?r.json():Promise.reject())
+  .then(d=>document.getElementById('visits').textContent=d.count+' visites')
+  .catch(()=>{});
+}
 </script>
 </body>
 </html>
