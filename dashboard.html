@@ -248,5 +248,17 @@ function resize(){canvas.width=innerWidth;canvas.height=innerHeight;points=Array
 function animate(){ctx.clearRect(0,0,canvas.width,canvas.height);points.forEach((p,i)=>{p.x=(p.x+p.dx+canvas.width)%canvas.width;p.y=(p.y+p.dy+canvas.height)%canvas.height;points.slice(i+1).forEach(q=>{const d=Math.hypot(p.x-q.x,p.y-q.y);if(d<145){ctx.strokeStyle='rgba(77,181,255,'+(1-d/145)*.16+')';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke()}});ctx.fillStyle='rgba(255,138,31,.45)';ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill()});if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(animate)}
 resize();animate();addEventListener('resize',resize);
 </script>
+<div id="visites" style="position:fixed;right:16px;bottom:16px;z-index:99;background:#0e1d45;color:#fff;border:1px solid #35d07f;border-radius:14px;padding:14px 18px;font:16px sans-serif">
+Visites totales : <b id="v-total">...</b><br>
+7 derniers jours : <b id="v-semaine">...</b>
+</div>
+<script>
+for (const [id, options] of [['v-total', ''], ['v-semaine', '?start=week']]) {
+  fetch('https://zedzed781.goatcounter.com/counter/TOTAL.json' + options)
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(d => document.getElementById(id).textContent = d.count)
+    .catch(() => document.getElementById(id).textContent = 'indisponible');
+}
+</script>
 </body>
 </html>
