@@ -85,7 +85,7 @@ app.post("/send-sms", async (req, res) => {
     const message = data.messages && data.messages[0];
 
     if (!response.ok || !message || message.status !== "0") {
-      console.error("Erreur Vonage :", data);
+      console.error("Réponse complète Vonage :", JSON.stringify(data, null, 2));
       return res.status(502).json({ error: "Échec de l'envoi SMS" });
     }
 
