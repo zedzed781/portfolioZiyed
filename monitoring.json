@@ -1,0 +1,21 @@
+
+{
+  "updated_at": "2026-12-23T10:57:26Z",
+  "servers": [
+        {
+      "name": "srvweb",
+      "ip": "192.168.69.131",
+      "nginx": "active",
+      "http": 200,
+      "disk": "58%",
+      "ram": 5422
+    },        {
+      "name": "srvweb2",
+      "ip": "192.168.69.130",
+      "nginx": "active",
+      "http": 200,
+      "disk": "53%",
+      "ram": 5360
+    }      ]
+}
+
