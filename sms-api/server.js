@@ -72,7 +72,7 @@ app.post("/send-sms", async (req, res) => {
   });
 
   try {
-    const response = await fetch("https://rest.nexmo.com/sms/json", {
+     const response = await fetch("https://rest.nexmo.com/sms/json", {
       method: "POST",
       headers: {
         Authorization: `Basic ${credentials}`,
